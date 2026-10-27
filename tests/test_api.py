@@ -43,3 +43,17 @@ def test_read_endpoints(client):
     for path in ["/api/rules?min_lift=2", "/api/segments", "/api/evaluation", "/api/impact", "/api/eda",
                  "/api/products?q=a"]:
         assert client.get(path).status_code == 200, path
+
+
+def test_default_weights_are_tuned_and_weights_validated(client):
+    best = client.get("/api/evaluation").json()["best_weights"]
+    cart = [p["code"] for p in client.get("/api/example-cart").json()]
+    assert client.post("/api/recommend", json={"cart": cart}).json()["weights"] == best
+    assert client.post("/api/recommend", json={"cart": cart, "weights": {"rules": -1}}).status_code == 422
+    assert client.post("/api/recommend", json={"cart": cart, "weights": {"bogus": 1}}).status_code == 422
+
+
+def test_rules_variant_filter(client):
+    a = client.get("/api/rules?min_lift=2&exclude_variants=false").json()["total"]
+    b = client.get("/api/rules?min_lift=2").json()["total"]
+    assert b <= a

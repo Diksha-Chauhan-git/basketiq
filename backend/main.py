@@ -18,11 +18,10 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from basketiq import analytics
-from basketiq.config import DEFAULT_WEIGHTS
-from basketiq.recommend import COMPONENTS, Recommender
+from basketiq.recommend import COMPONENTS, Recommender, family_key
 
 ROOT = Path(__file__).resolve().parents[1]
 ART = ROOT / "artifacts"
@@ -79,6 +78,15 @@ class RecommendRequest(BaseModel):
     k: int = Field(8, ge=1, le=30)
     weights: dict[str, float] | None = None
 
+    @field_validator("weights")
+    @classmethod
+    def _clean_weights(cls, w):
+        if w is None:
+            return w
+        if set(w) - set(COMPONENTS) or any(v < 0 for v in w.values()):
+            raise ValueError(f"weights must be >= 0 and keys in {list(COMPONENTS)}")
+        return w
+
 
 # ----------------------------------------------------------------------------- routes
 @app.get("/api/health")
@@ -120,7 +128,7 @@ def recommend(req: RecommendRequest):
         raise HTTPException(422, detail=f"Unknown product codes: {unknown[:5]}")
     if req.segment is not None and req.segment not in rec.segments:
         raise HTTPException(422, detail=f"Unknown segment: {req.segment}")
-    weights = req.weights if req.weights and sum(req.weights.values()) > 0 else DEFAULT_WEIGHTS
+    weights = req.weights if req.weights and sum(req.weights.values()) > 0 else STATE["metrics"]["evaluation"]["best_weights"]
     method = req.method if req.cart else "popularity"          # nothing to condition on
     out = rec.recommend(req.cart, req.segment, req.k, weights=weights, method=method)
     return {"method": method, "weights": weights, "cart": [item(c) for c in req.cart],
@@ -129,12 +137,16 @@ def recommend(req: RecommendRequest):
 
 @app.get("/api/rules")
 def get_rules(min_support: float = Query(0.0, ge=0, le=1), min_confidence: float = Query(0.2, ge=0, le=1),
-              min_lift: float = Query(2.0, ge=1, le=1000), significant: bool = True,
+              min_lift: float = Query(2.0, ge=1, le=1000), significant: bool = True, exclude_variants: bool = True,
               limit: int = Query(300, ge=1, le=1000)):
     r = STATE["rules"]
     f = r[(r["support"] >= min_support) & (r["confidence"] >= min_confidence) & (r["lift"] >= min_lift)]
     if significant:
         f = f[f["q_value"] < 0.05]
+    if exclude_variants:        # drop rules that only link colour/size variants of one product family
+        fam = {c: family_key(d) for c, d in STATE["desc"].items()}
+        f = f[[fam.get(x.consequent) not in {fam.get(a) for a in x.antecedents.split("|")}
+               for x in f.itertuples()]]
     shown = f.sort_values("score", ascending=False).head(limit)
     rows = [{"antecedents": [item(a) for a in x.antecedents.split("|")], "consequent": item(x.consequent),
              "support": x.support, "confidence": x.confidence, "lift": x.lift, "leverage": x.leverage,

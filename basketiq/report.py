@@ -188,6 +188,7 @@ def build_report(art_dir: Path = C.ART_DIR, out_dir: Path = C.REPORT_DIR) -> Pat
     meth = ev["methods"]
     pop_h10 = meth["Popularity (baseline)"]["@10"]["hit_rate"]
     hy = meth["Hybrid (tuned)"]
+    seg_h10 = meth["Segment popularity"]["@10"]["hit_rate"]
     singles = ["Association rules", "Item-based CF", "Segment popularity"]
     best_single = max(singles, key=lambda n: meth[n]["@10"]["hit_rate"])
     bs_h10 = meth[best_single]["@10"]["hit_rate"]
@@ -363,7 +364,8 @@ def build_report(art_dir: Path = C.ART_DIR, out_dir: Path = C.REPORT_DIR) -> Pat
     sig = rm.get("share_significant_q05", 0)
     P(f"Mining {rm['n_baskets_mined']:,} baskets with at least two products produced "
       f"{rm['n_frequent_itemsets']:,} frequent itemsets and {rm['n_rules']:,} rules with lift of at least "
-      f"{meta['params']['min_lift']}. Of these, {sig:.1%} have a Benjamini-Hochberg q-value below 0.05. The median "
+      f"{meta['params']['min_lift']}. {sig:.1%} have a Benjamini-Hochberg q-value below 0.05; this is descriptive only, because the rules were "
+      f"pre-filtered on lift and confidence and the sample is large, so almost any retained rule is significant. The median "
       f"lift is {rules['lift'].median():.1f} and the median confidence is {rules['confidence'].median():.1%}.")
     _fig(doc, figs["rules"], "Figure 3. Support, confidence and lift of mined rules.")
     top = rules.head(8).copy()
@@ -380,7 +382,7 @@ def build_report(art_dir: Path = C.ART_DIR, out_dir: Path = C.REPORT_DIR) -> Pat
     P(f"The silhouette criterion selected k = {sm['k']} segments (silhouette = {sm['silhouette']:.2f}). "
       f"The first two principal components explain {sum(sm['pca_explained']):.0%} of the variance of the "
       "standardised RFM features. " +
-      (f"A Kruskal-Wallis test confirms that spending differs between segments (H = {kw['H']:.1f}, p = {kw['p']:.2g})."
+      (f"A Kruskal-Wallis test (H = {kw['H']:.1f}, p = {kw['p']:.2g}) is descriptive only: the clusters were formed partly on spend, so a difference is expected by construction."
        if kw else ""))
     _fig(doc, figs["k"], "Figure 4. Elbow and silhouette scores.")
     _fig(doc, figs["pca"], "Figure 5. Segments in PCA space.")
@@ -429,7 +431,14 @@ def build_report(art_dir: Path = C.ART_DIR, out_dir: Path = C.REPORT_DIR) -> Pat
       + ("The difference is statistically significant." if mc["p_value"] < 0.05 else
          "The difference is not statistically significant."))
     P(f"Rules produced at least one candidate for {ev['rule_coverage']:.1%} of test carts; the remaining carts rely "
-      "on CF, segment and popularity signals, which is the practical benefit of a hybrid design over rules alone.")
+      "on the other signals (CF in the tuned model), which is the practical benefit of a hybrid design over rules alone. "
+      f"Segment popularity ({seg_h10:.1%}) is statistically indistinguishable from plain popularity ({pop_h10:.1%}) and "
+      "receives zero weight when tuned: customer segments are useful for describing and targeting customers, but they do "
+      "not improve basket completion in this data. About a quarter of test baskets also come from guests or customers "
+      "unseen in the training window and therefore have no segment. "
+      f"Many top rules link colour variants of one product family, which makes hidden-item recovery easier; on the "
+      f"{ev.get('n_no_variant_cases', 0):,} test cases where no same-family variant is in the cart, the tuned hybrid's "
+      f"HitRate@10 is {(hy.get('@10_no_variant') or 0):.1%}.")
 
     # ---- 8 recommendations
     H("8. Recommendations and Practical Implications")

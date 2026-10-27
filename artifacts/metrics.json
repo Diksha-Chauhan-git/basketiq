@@ -1,7 +1,7 @@
 {
   "meta": {
     "data_source": "real",
-    "generated_at": "2026-10-27T09:27:57+00:00",
+    "generated_at": "2026-10-27T09:35:11+00:00",
     "tuned_weights": {
       "rules": 0.5,
       "cf": 0.5,
@@ -419,6 +419,7 @@
     "n_valid_cases": 3000,
     "n_test_cases": 3000,
     "n_items": 1500,
+    "n_no_variant_cases": 2822,
     "best_weights": {
       "rules": 0.5,
       "cf": 0.5,
@@ -496,7 +497,8 @@
           "ci_lo": 0.036,
           "ci_hi": 0.05034166666666666
         },
-        "coverage@10": 0.023333333333333334
+        "coverage@10": 0.023333333333333334,
+        "@10_no_variant": 0.04571226080793763
       },
       "Segment popularity": {
         "weights": {
@@ -517,7 +519,8 @@
           "ci_lo": 0.039325,
           "ci_hi": 0.054341666666666656
         },
-        "coverage@10": 0.028666666666666667
+        "coverage@10": 0.028666666666666667,
+        "@10_no_variant": 0.04819277108433735
       },
       "Association rules": {
         "weights": {
@@ -538,7 +541,8 @@
           "ci_lo": 0.258325,
           "ci_hi": 0.289675
         },
-        "coverage@10": 0.2673333333333333
+        "coverage@10": 0.2673333333333333,
+        "@10_no_variant": 0.25336640680368533
       },
       "Item-based CF": {
         "weights": {
@@ -559,7 +563,8 @@
           "ci_lo": 0.2506583333333333,
           "ci_hi": 0.2820083333333333
         },
-        "coverage@10": 0.672
+        "coverage@10": 0.672,
+        "@10_no_variant": 0.24982282069454287
       },
       "Hybrid (default weights)": {
         "weights": {
@@ -582,7 +587,8 @@
           "ci_lo": 0.2699916666666667,
           "ci_hi": 0.303675
         },
-        "coverage@10": 0.49133333333333334
+        "coverage@10": 0.49133333333333334,
+        "@10_no_variant": 0.2675407512402551
       },
       "Hybrid (tuned)": {
         "weights": {
@@ -605,7 +611,8 @@
           "ci_lo": 0.29331666666666667,
           "ci_hi": 0.32634166666666664
         },
-        "coverage@10": 0.622
+        "coverage@10": 0.622,
+        "@10_no_variant": 0.2877391920623671
       }
     },
     "rule_coverage": 0.972,

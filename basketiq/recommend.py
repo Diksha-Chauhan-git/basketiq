@@ -15,6 +15,12 @@ METHOD_WEIGHTS = {
 }
 
 
+def family_key(description: str) -> str:
+    """Product family = description minus its last word (colour / variant), e.g. REGENCY TEA PLATE PINK -> REGENCY TEA PLATE."""
+    toks = str(description).split()
+    return " ".join(toks[:-1]) if len(toks) >= 3 else str(description)
+
+
 class Recommender:
     """Scores every product in the item universe for a given cart (+ optional segment).
 

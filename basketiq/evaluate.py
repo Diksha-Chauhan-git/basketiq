@@ -18,7 +18,7 @@ import pandas as pd
 from scipy.stats import binomtest
 
 from . import config as C
-from .recommend import COMPONENTS, METHOD_WEIGHTS, Recommender
+from .recommend import COMPONENTS, METHOD_WEIGHTS, Recommender, family_key
 
 
 def build_cases(df: pd.DataFrame, rec: Recommender, cust_segment: pd.Series,
@@ -106,6 +106,9 @@ def evaluate(rec: Recommender, valid_df: pd.DataFrame, test_df: pd.DataFrame,
         "Hybrid (default weights)": C.DEFAULT_WEIGHTS,
         "Hybrid (tuned)": best_w,
     }
+    # cases where the hidden product has NO same-family sibling (colour variant) in the cart
+    fam = lambda c: family_key(rec.desc.get(c, c))  # noqa: E731
+    no_sib = np.array([fam(cs["hidden"]) not in {fam(x) for x in cs["cart"]} for cs in test_cases])
     out, hits10, ranks_by = {}, {}, {}
     for name, w in methods.items():
         s = _scores(t_arrs, w)
@@ -115,7 +118,9 @@ def evaluate(rec: Recommender, valid_df: pd.DataFrame, test_df: pd.DataFrame,
         for k in C.TOP_K:
             entry[f"@{k}"] = _metrics(r, k)
         topk = np.argpartition(-s, 10, axis=1)[:, :10]
+        topk = topk[np.take_along_axis(s, topk, axis=1) > 0]       # zero-score items are not recommendations
         entry["coverage@10"] = float(len(np.unique(topk)) / rec.n)
+        entry["@10_no_variant"] = float((r <= 10)[no_sib].mean()) if no_sib.any() else None
         hits10[name] = (r <= 10)
         out[name] = entry
 
@@ -135,7 +140,7 @@ def evaluate(rec: Recommender, valid_df: pd.DataFrame, test_df: pd.DataFrame,
     return {
         "protocol": "time-based split; hide one product per held-out basket; rank all non-cart products",
         "n_valid_cases": len(valid_cases), "n_test_cases": len(test_cases),
-        "n_items": rec.n, "best_weights": best_w, "tuning_top5": top_grid,
+        "n_items": rec.n, "n_no_variant_cases": int(no_sib.sum()), "best_weights": best_w, "tuning_top5": top_grid,
         "methods": out, "rule_coverage": rule_cov,
         "mcnemar_hybrid_vs_popularity": {"hybrid_only": only_h, "baseline_only": only_b, "p_value": float(p)},
     }
