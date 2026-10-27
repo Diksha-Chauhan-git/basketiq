@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BasketIQ</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧺</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+  <script src="config.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <h1>🧺 BasketIQ</h1>
+      <p class="sub">Hybrid, segment-aware product recommendations: association rules + collaborative filtering + RFM segments</p>
+      <div id="banner" class="banner" hidden></div>
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="cart">🛒 Cart recommender</button>
+        <button class="tab" data-tab="rules">🔗 Association rules</button>
+        <button class="tab" data-tab="segments">👥 Segments</button>
+        <button class="tab" data-tab="eval">📈 Evaluation</button>
+        <button class="tab" data-tab="impact">💰 Business impact</button>
+        <button class="tab" data-tab="data">📊 Data &amp; EDA</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="error" class="error" hidden></div>
+
+    <!-- CART -->
+    <section id="view-cart" class="view active">
+      <div class="grid cart-grid">
+        <div class="card">
+          <h2>Build a cart</h2>
+          <label for="q">Search products</label>
+          <div class="search">
+            <input id="q" type="search" placeholder="e.g. teapot, candle, 10152" autocomplete="off">
+            <ul id="sugg" class="sugg" hidden></ul>
+          </div>
+          <div id="chips" class="chips"></div>
+          <button id="example" class="btn secondary">✨ Load an example cart</button>
+          <label for="segment">Customer segment</label>
+          <select id="segment"><option value="">Unknown / guest</option></select>
+          <label for="method">Method</label>
+          <select id="method">
+            <option value="hybrid">Hybrid</option>
+            <option value="rules">Association rules</option>
+            <option value="cf">Item-based CF</option>
+            <option value="segment">Segment popularity</option>
+            <option value="popularity">Popularity</option>
+          </select>
+          <label for="k">Recommendations: <b id="kval">8</b></label>
+          <input id="k" type="range" min="3" max="15" value="8">
+          <details>
+            <summary>Hybrid weights (tuned on validation data)</summary>
+            <div id="weights"></div>
+          </details>
+        </div>
+        <div class="card">
+          <h2>Recommendations</h2>
+          <div id="rec-note" class="muted"></div>
+          <div id="rec-table"></div>
+          <div id="rec-chart" class="chart"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RULES -->
+    <section id="view-rules" class="view">
+      <div class="card">
+        <h2>Association rules</h2>
+        <p class="muted">Support = share of baskets with A and B · Confidence = P(B | A) · Lift = confidence ÷ baseline popularity of B (&gt; 1 means bought together more than chance).</p>
+        <div class="controls">
+          <div><label for="r-sup">Min support (%)</label><input id="r-sup" type="number" min="0" max="100" step="0.1" value="0"></div>
+          <div><label for="r-conf">Min confidence (%)</label><input id="r-conf" type="number" min="0" max="100" step="5" value="20"></div>
+          <div><label for="r-lift">Min lift</label><input id="r-lift" type="number" min="1" step="0.5" value="2"></div>
+          <div class="check"><label><input id="r-sig" type="checkbox" checked> Only significant (q &lt; 0.05)</label></div>
+        </div>
+        <p id="r-count" class="muted"></p>
+        <div class="grid two"><div id="r-scatter" class="chart"></div><div id="r-network" class="chart"></div></div>
+        <div id="r-table" class="scroll"></div>
+      </div>
+    </section>
+
+    <!-- SEGMENTS -->
+    <section id="view-segments" class="view">
+      <div class="card">
+        <h2>RFM customer segments</h2>
+        <div id="s-tiles" class="tiles"></div>
+        <div id="s-scatter" class="chart"></div>
+        <div id="s-profile" class="scroll"></div>
+        <h3>What each segment over-buys</h3>
+        <select id="s-select"></select>
+        <div id="s-top" class="scroll"></div>
+      </div>
+    </section>
+
+    <!-- EVAL -->
+    <section id="view-eval" class="view">
+      <div class="card">
+        <h2>Does it actually work?</h2>
+        <p id="e-protocol" class="muted"></p>
+        <div id="e-table" class="scroll"></div>
+        <div id="e-chart" class="chart"></div>
+        <p id="e-text"></p>
+        <div id="e-diag" class="chart short"></div>
+        <p class="muted">Offline accuracy on historical baskets shows the model can reconstruct what people bought, not that recommendations will lift sales. Only an A/B test can show that.</p>
+      </div>
+    </section>
+
+    <!-- IMPACT -->
+    <section id="view-impact" class="view">
+      <div class="card">
+        <h2>Cross-sell revenue scenarios</h2>
+        <p class="muted">A scenario, not a forecast: estimated monthly uplift = baskets per month containing A that lack B × share who accept the offer × average price of B.</p>
+        <div class="controls">
+          <div><label for="i-acc">Acceptance rate: <b id="i-acc-v">5%</b></label><input id="i-acc" type="range" min="1" max="20" value="5"></div>
+          <div><label for="i-conf">Min confidence: <b id="i-conf-v">15%</b></label><input id="i-conf" type="range" min="5" max="60" value="15"></div>
+          <div><label for="i-top">Bundles: <b id="i-top-v">12</b></label><input id="i-top" type="range" min="5" max="20" value="12"></div>
+        </div>
+        <div id="i-tiles" class="tiles"></div>
+        <div id="i-chart" class="chart"></div>
+        <div id="i-table" class="scroll"></div>
+      </div>
+    </section>
+
+    <!-- DATA -->
+    <section id="view-data" class="view">
+      <div class="card">
+        <h2>Data &amp; exploratory analysis</h2>
+        <div id="d-tiles" class="tiles"></div>
+        <h3>Cleaning funnel</h3>
+        <div id="d-log" class="scroll"></div>
+        <div class="grid two"><div id="d-monthly" class="chart short"></div><div id="d-basket" class="chart short"></div></div>
+        <div class="grid two"><div id="d-top" class="chart"></div><div id="d-country" class="chart"></div></div>
+        <p id="d-note" class="muted"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap muted foot">Recommendations are statistical associations, not proof that promoting a bundle causes extra sales. Validate with an A/B test.</footer>
+  <script src="app.js"></script>
+</body>
+</html>

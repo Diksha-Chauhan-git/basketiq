@@ -1,0 +1,626 @@
+{
+  "meta": {
+    "data_source": "real",
+    "generated_at": "2026-10-27T09:27:57+00:00",
+    "tuned_weights": {
+      "rules": 0.5,
+      "cf": 0.5,
+      "segment": 0.0,
+      "popularity": 0.0
+    },
+    "n_items": 1500,
+    "params": {
+      "min_support": 0.007,
+      "min_confidence": 0.1,
+      "min_lift": 1.2,
+      "max_rule_len": 3,
+      "cf_neighbors": 25,
+      "seed": 42
+    }
+  },
+  "cleaning_log": [
+    {
+      "step": "Raw rows loaded",
+      "rows_before": 1067371,
+      "rows_after": 1067371,
+      "removed": 0,
+      "note": ""
+    },
+    {
+      "step": "Drop rows with unparseable date / quantity / price",
+      "rows_before": 1067371,
+      "rows_after": 1067371,
+      "removed": 0,
+      "note": ""
+    },
+    {
+      "step": "Drop exact duplicate rows",
+      "rows_before": 1067371,
+      "rows_after": 1033036,
+      "removed": 34335,
+      "note": ""
+    },
+    {
+      "step": "Drop cancelled invoices (invoice id starts with 'C')",
+      "rows_before": 1033036,
+      "rows_after": 1013932,
+      "removed": 19104,
+      "note": ""
+    },
+    {
+      "step": "Drop non-positive quantities (returns / adjustments)",
+      "rows_before": 1013932,
+      "rows_after": 1010539,
+      "removed": 3393,
+      "note": ""
+    },
+    {
+      "step": "Drop non-positive unit prices",
+      "rows_before": 1010539,
+      "rows_after": 1007913,
+      "removed": 2626,
+      "note": ""
+    },
+    {
+      "step": "Drop non-product codes (postage, fees, samples, gift vouchers)",
+      "rows_before": 1007913,
+      "rows_after": 1003294,
+      "removed": 4619,
+      "note": ""
+    },
+    {
+      "step": "Drop rows whose product never has a description",
+      "rows_before": 1003294,
+      "rows_after": 1003294,
+      "removed": 0,
+      "note": ""
+    },
+    {
+      "step": "Final clean rows",
+      "rows_before": 1003294,
+      "rows_after": 1003294,
+      "removed": 0,
+      "note": "226,717 rows (22.6%) are guest checkouts (kept for rule mining, excluded from CF / RFM)"
+    }
+  ],
+  "eda": {
+    "summary": {
+      "rows": 1003294,
+      "invoices": 39516,
+      "customers": 5852,
+      "products": 4721,
+      "countries": 43,
+      "date_min": "2009-12-01",
+      "date_max": "2011-12-09",
+      "n_months": 24.276315789473685,
+      "guest_invoice_share": 0.07394473124810204,
+      "total_revenue": 19643299.89,
+      "avg_invoice_value": 497.097375493471,
+      "median_invoice_value": 301.23,
+      "basket_size_mean": 25.10350237878328,
+      "basket_size_median": 15.0,
+      "basket_size_std": 42.25740451982814,
+      "basket_size_skew": 7.284918838896677,
+      "basket_size_p95": 73.0,
+      "single_item_basket_share": 0.08118230590140703,
+      "products_for_80pct_of_baskets": 1464,
+      "matrix_density": 0.00531741206921908
+    },
+    "monthly": [
+      {
+        "month": "2009-12",
+        "revenue": 797901.1600000001,
+        "invoices": 1666
+      },
+      {
+        "month": "2010-01",
+        "revenue": 612297.4199999999,
+        "invoices": 1049
+      },
+      {
+        "month": "2010-02",
+        "revenue": 537909.67,
+        "invoices": 1189
+      },
+      {
+        "month": "2010-03",
+        "revenue": 761705.9800000001,
+        "invoices": 1647
+      },
+      {
+        "month": "2010-04",
+        "revenue": 646340.9299999999,
+        "invoices": 1435
+      },
+      {
+        "month": "2010-05",
+        "revenue": 643492.0299999999,
+        "invoices": 1484
+      },
+      {
+        "month": "2010-06",
+        "revenue": 696465.59,
+        "invoices": 1612
+      },
+      {
+        "month": "2010-07",
+        "revenue": 632990.96,
+        "invoices": 1507
+      },
+      {
+        "month": "2010-08",
+        "revenue": 674037.72,
+        "invoices": 1402
+      },
+      {
+        "month": "2010-09",
+        "revenue": 869243.1199999999,
+        "invoices": 1789
+      },
+      {
+        "month": "2010-10",
+        "revenue": 1094397.71,
+        "invoices": 2244
+      },
+      {
+        "month": "2010-11",
+        "revenue": 1429593.26,
+        "invoices": 2719
+      },
+      {
+        "month": "2010-12",
+        "revenue": 775638.36,
+        "invoices": 1550
+      },
+      {
+        "month": "2011-01",
+        "revenue": 670380.24,
+        "invoices": 1081
+      },
+      {
+        "month": "2011-02",
+        "revenue": 507783.42000000004,
+        "invoices": 1093
+      },
+      {
+        "month": "2011-03",
+        "revenue": 689708.49,
+        "invoices": 1440
+      },
+      {
+        "month": "2011-04",
+        "revenue": 515371.41,
+        "invoices": 1235
+      },
+      {
+        "month": "2011-05",
+        "revenue": 739916.81,
+        "invoices": 1668
+      },
+      {
+        "month": "2011-06",
+        "revenue": 737558.98,
+        "invoices": 1525
+      },
+      {
+        "month": "2011-07",
+        "revenue": 688144.7899999999,
+        "invoices": 1452
+      },
+      {
+        "month": "2011-08",
+        "revenue": 724196.76,
+        "invoices": 1339
+      },
+      {
+        "month": "2011-09",
+        "revenue": 1028313.8,
+        "invoices": 1818
+      },
+      {
+        "month": "2011-10",
+        "revenue": 1103310.96,
+        "invoices": 2005
+      },
+      {
+        "month": "2011-11",
+        "revenue": 1452112.6900000002,
+        "invoices": 2751
+      },
+      {
+        "month": "2011-12",
+        "revenue": 614487.63,
+        "invoices": 816
+      }
+    ],
+    "basket_size_hist": {
+      "1": 3208,
+      "2": 1618,
+      "3": 1384,
+      "4": 1334,
+      "5": 1289,
+      "6": 1225,
+      "7": 1159,
+      "8": 1154,
+      "9": 1190,
+      "10": 1089,
+      "11": 1082,
+      "12": 1030,
+      "13": 1030,
+      "14": 1019,
+      "15": 1074,
+      "16": 1042,
+      "17": 951,
+      "18": 965,
+      "19": 955,
+      "20": 923,
+      "21": 818,
+      "22": 721,
+      "23": 696,
+      "24": 610,
+      "25": 559,
+      "26": 528,
+      "27": 509,
+      "28": 492,
+      "29": 515,
+      "30": 438,
+      "31": 383,
+      "32": 354,
+      "33": 337,
+      "34": 325,
+      "35": 299,
+      "36": 263,
+      "37": 277,
+      "38": 245,
+      "39": 268,
+      "40": 6158
+    },
+    "top_products": [
+      {
+        "stock_code": "85123A",
+        "description": "WHITE HANGING HEART T-LIGHT HOLDER",
+        "baskets": 5464,
+        "revenue": 261168.73
+      },
+      {
+        "stock_code": "85099B",
+        "description": "JUMBO BAG RED RETROSPOT",
+        "baskets": 4013,
+        "revenue": 182680.98
+      },
+      {
+        "stock_code": "22423",
+        "description": "REGENCY CAKESTAND 3 TIER",
+        "baskets": 3918,
+        "revenue": 330590.32
+      },
+      {
+        "stock_code": "21212",
+        "description": "PACK OF 72 RETROSPOT CAKE CASES",
+        "baskets": 3118,
+        "revenue": 51825.15
+      },
+      {
+        "stock_code": "20725",
+        "description": "LUNCH BAG RED RETROSPOT",
+        "baskets": 3056,
+        "revenue": 71106.29
+      },
+      {
+        "stock_code": "84879",
+        "description": "ASSORTED COLOUR BIRD ORNAMENT",
+        "baskets": 2807,
+        "revenue": 129324.49
+      },
+      {
+        "stock_code": "47566",
+        "description": "PARTY BUNTING",
+        "baskets": 2674,
+        "revenue": 148318.28
+      },
+      {
+        "stock_code": "21232",
+        "description": "STRAWBERRY CERAMIC TRINKET BOX",
+        "baskets": 2435,
+        "revenue": 49300.57
+      },
+      {
+        "stock_code": "22383",
+        "description": "LUNCH BAG SUKI  DESIGN",
+        "baskets": 2398,
+        "revenue": 43254.35
+      },
+      {
+        "stock_code": "20727",
+        "description": "LUNCH BAG  BLACK SKULL.",
+        "baskets": 2351,
+        "revenue": 45655.27
+      },
+      {
+        "stock_code": "21931",
+        "description": "JUMBO STORAGE BAG SUKI",
+        "baskets": 2329,
+        "revenue": 61537.55
+      },
+      {
+        "stock_code": "22197",
+        "description": "SMALL POPCORN HOLDER",
+        "baskets": 2322,
+        "revenue": 79520.2
+      },
+      {
+        "stock_code": "22386",
+        "description": "JUMBO BAG PINK POLKADOT",
+        "baskets": 2245,
+        "revenue": 76324.62
+      },
+      {
+        "stock_code": "22411",
+        "description": "JUMBO SHOPPER VINTAGE RED PAISLEY",
+        "baskets": 2192,
+        "revenue": 57318.71
+      },
+      {
+        "stock_code": "22382",
+        "description": "LUNCH BAG SPACEBOY DESIGN",
+        "baskets": 2153,
+        "revenue": 34071.97
+      }
+    ],
+    "top_countries": {
+      "United Kingdom": 16800457.64,
+      "EIRE": 623414.16,
+      "Netherlands": 549773.41,
+      "Germany": 383289.0,
+      "France": 311090.29,
+      "Australia": 167800.01,
+      "Spain": 97766.75,
+      "Switzerland": 94024.59
+    },
+    "rfm_spearman": {
+      "recency": {
+        "recency": 1.0,
+        "frequency": -0.558,
+        "monetary": -0.51
+      },
+      "frequency": {
+        "recency": -0.558,
+        "frequency": 1.0,
+        "monetary": 0.859
+      },
+      "monetary": {
+        "recency": -0.51,
+        "frequency": 0.859,
+        "monetary": 1.0
+      }
+    }
+  },
+  "rule_mining": {
+    "n_baskets_mined": 35366,
+    "min_support_used": 0.007,
+    "n_frequent_itemsets": 4145,
+    "n_rules": 6173,
+    "share_significant_q05": 1.0
+  },
+  "segmentation": {
+    "k": 4,
+    "silhouette": 0.3652994767891549,
+    "pca_explained": [
+      0.7631317956951895,
+      0.18802271033094103
+    ],
+    "kruskal": {
+      "H": 4365.548994729731,
+      "p": 0.0
+    }
+  },
+  "evaluation": {
+    "protocol": "time-based split; hide one product per held-out basket; rank all non-cart products",
+    "n_valid_cases": 3000,
+    "n_test_cases": 3000,
+    "n_items": 1500,
+    "best_weights": {
+      "rules": 0.5,
+      "cf": 0.5,
+      "segment": 0.0,
+      "popularity": 0.0
+    },
+    "tuning_top5": [
+      {
+        "weights": {
+          "rules": 0.5,
+          "cf": 0.5,
+          "segment": 0.0,
+          "popularity": 0.0
+        },
+        "hit_rate": 0.31266666666666665,
+        "ndcg": 0.192117550017715
+      },
+      {
+        "weights": {
+          "rules": 0.6,
+          "cf": 0.4,
+          "segment": 0.0,
+          "popularity": 0.0
+        },
+        "hit_rate": 0.30966666666666665,
+        "ndcg": 0.19304897857104797
+      },
+      {
+        "weights": {
+          "rules": 0.5,
+          "cf": 0.4,
+          "segment": 0.0,
+          "popularity": 0.1
+        },
+        "hit_rate": 0.306,
+        "ndcg": 0.18990873280786447
+      },
+      {
+        "weights": {
+          "rules": 0.7,
+          "cf": 0.3,
+          "segment": 0.0,
+          "popularity": 0.0
+        },
+        "hit_rate": 0.30566666666666664,
+        "ndcg": 0.19065345630251337
+      },
+      {
+        "weights": {
+          "rules": 0.4,
+          "cf": 0.5,
+          "segment": 0.0,
+          "popularity": 0.1
+        },
+        "hit_rate": 0.30566666666666664,
+        "ndcg": 0.18872243934077293
+      }
+    ],
+    "methods": {
+      "Popularity (baseline)": {
+        "weights": {
+          "popularity": 1.0
+        },
+        "@5": {
+          "hit_rate": 0.028666666666666667,
+          "precision": 0.005733333333333333,
+          "recall": 0.028666666666666667,
+          "ndcg": 0.017787737388811703
+        },
+        "@10": {
+          "hit_rate": 0.043,
+          "precision": 0.0043,
+          "recall": 0.043,
+          "ndcg": 0.02238606855299741,
+          "ci_lo": 0.036,
+          "ci_hi": 0.05034166666666666
+        },
+        "coverage@10": 0.023333333333333334
+      },
+      "Segment popularity": {
+        "weights": {
+          "segment": 1.0,
+          "popularity": 0.01
+        },
+        "@5": {
+          "hit_rate": 0.026333333333333334,
+          "precision": 0.005266666666666667,
+          "recall": 0.026333333333333334,
+          "ndcg": 0.016052710546614286
+        },
+        "@10": {
+          "hit_rate": 0.04666666666666667,
+          "precision": 0.004666666666666667,
+          "recall": 0.04666666666666667,
+          "ndcg": 0.02248657563134152,
+          "ci_lo": 0.039325,
+          "ci_hi": 0.054341666666666656
+        },
+        "coverage@10": 0.028666666666666667
+      },
+      "Association rules": {
+        "weights": {
+          "rules": 1.0,
+          "popularity": 0.01
+        },
+        "@5": {
+          "hit_rate": 0.21166666666666667,
+          "precision": 0.042333333333333334,
+          "recall": 0.21166666666666667,
+          "ndcg": 0.1548413439083205
+        },
+        "@10": {
+          "hit_rate": 0.27466666666666667,
+          "precision": 0.027466666666666667,
+          "recall": 0.27466666666666667,
+          "ndcg": 0.17520532879696665,
+          "ci_lo": 0.258325,
+          "ci_hi": 0.289675
+        },
+        "coverage@10": 0.2673333333333333
+      },
+      "Item-based CF": {
+        "weights": {
+          "cf": 1.0,
+          "popularity": 0.01
+        },
+        "@5": {
+          "hit_rate": 0.186,
+          "precision": 0.0372,
+          "recall": 0.186,
+          "ndcg": 0.13070145675742434
+        },
+        "@10": {
+          "hit_rate": 0.26666666666666666,
+          "precision": 0.026666666666666665,
+          "recall": 0.26666666666666666,
+          "ndcg": 0.15671661177723986,
+          "ci_lo": 0.2506583333333333,
+          "ci_hi": 0.2820083333333333
+        },
+        "coverage@10": 0.672
+      },
+      "Hybrid (default weights)": {
+        "weights": {
+          "rules": 0.4,
+          "cf": 0.3,
+          "segment": 0.2,
+          "popularity": 0.1
+        },
+        "@5": {
+          "hit_rate": 0.21633333333333332,
+          "precision": 0.04326666666666666,
+          "recall": 0.21633333333333332,
+          "ndcg": 0.15372856619797093
+        },
+        "@10": {
+          "hit_rate": 0.2866666666666667,
+          "precision": 0.028666666666666667,
+          "recall": 0.2866666666666667,
+          "ndcg": 0.17647299215750756,
+          "ci_lo": 0.2699916666666667,
+          "ci_hi": 0.303675
+        },
+        "coverage@10": 0.49133333333333334
+      },
+      "Hybrid (tuned)": {
+        "weights": {
+          "rules": 0.5,
+          "cf": 0.5,
+          "segment": 0.0,
+          "popularity": 0.0
+        },
+        "@5": {
+          "hit_rate": 0.22866666666666666,
+          "precision": 0.045733333333333334,
+          "recall": 0.22866666666666666,
+          "ndcg": 0.16504041846906975
+        },
+        "@10": {
+          "hit_rate": 0.31,
+          "precision": 0.031,
+          "recall": 0.31,
+          "ndcg": 0.19130459648596645,
+          "ci_lo": 0.29331666666666667,
+          "ci_hi": 0.32634166666666664
+        },
+        "coverage@10": 0.622
+      }
+    },
+    "rule_coverage": 0.972,
+    "mcnemar_hybrid_vs_popularity": {
+      "hybrid_only": 848,
+      "baseline_only": 47,
+      "p_value": 4.9319752546559843e-191
+    },
+    "split": {
+      "train_end": "2011-05-26",
+      "valid_end": "2011-09-26",
+      "train_rows": 678915,
+      "valid_rows": 150168,
+      "test_rows": 174211,
+      "train_rules": 6205
+    }
+  }
+}
